@@ -114,7 +114,8 @@ follow [Changing policy](./policy-authority.md#changing-policy).
   prohibits same-vendor fallback (`policy/` reviews, reviewed-then-reported standing grants).
   Same-session advice and self-review never satisfy independent review.
 - **Provenance:** Establish model identity from observed serving identity (gateway/response
-  metadata), not merely a requested route name; unverified or unexpected identity cannot prove
+  metadata) across **every contributing response**, not merely a requested route name or final
+  response; any unknown, conflicting, or unexpectedly substituted response cannot prove
   cross-vendor independence.
 - **Receipt validity and integrity (`review-receipt/v1`):** A valid review binds to the non-empty
   scope and supporting evidence (including `HEAD`- or digest-pinned Tier-0 check receipts on code
@@ -162,7 +163,9 @@ Reuse prior findings and verification while their claims and assumptions remain 
 (§ [Receipts are not outcomes](#receipts-are-not-outcomes)). A new commit, turn, filename, or
 receipt alone does not invalidate unaffected coverage. After revision, re-review only affected
 claims, fixes, and changed interactions; broaden only when changed dependencies, assumptions, or
-evidence justify it.
+evidence justify it. Repair a malformed receipt without repeating valid substantive review when
+reviewer identity, evidence, and conclusion remain recoverable; missing or unverifiable evidence
+stays missing, and repair never invents findings or acceptance.
 
 ### Unavailable reviewer
 `[policy:evidence.unavailable-reviewer]`
@@ -175,7 +178,8 @@ the orchestrator owns the transparent decision to strengthen deterministic/test 
 disclosed fresh-context same-vendor frontier review (where not prohibited by the operator), or
 proceed with residual risk. State the missing review, consequential uncertainty, supporting
 evidence, and decision concisely. A missing review is never a pass or a retroactive claim that
-review was unnecessary.
+review was unnecessary; unavailable-reviewer discretion grants no new action or data authority and
+cannot waive an explicit operator prohibition.
 
 ### Further scrutiny
 `[policy:evidence.further-scrutiny]`

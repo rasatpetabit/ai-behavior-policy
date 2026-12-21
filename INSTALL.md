@@ -48,34 +48,41 @@ git -C "$POLICY_DIR" merge --ff-only "$TARGET_SHA"
 
 ### 3. Dry-run first to inspect exact targets and detect conflicts
 
+*(Note: `--dry-run` exits `1` when conflicts are detected; capture the output rather than letting
+`set -e` abort before inspecting conflicts.)*
+
 ```bash
-"$POLICY_DIR/install.sh" --dir "$POLICY_DIR" --dry-run --harness <pi|claude|codex|all>
+"$POLICY_DIR/install.sh" --dir "$POLICY_DIR" --dry-run --harness <pi|claude|codex|all|pi,claude> || true
 ```
 
 Check the output carefully:
 
 - **If no `conflict:` lines appear:**
-  - On a **fresh install**, proceed directly to Step 4.
-  - On an **update** where `dry-run update:` would modify existing live global prompts, confirm
-    that the operator approved the exact diff from Step 2 before proceeding to Step 4.
-- **If any `conflict:` line appears:** an existing user-authored file exists at a global harness
-  instruction path (`~/AGENTS.md`, `~/.pi/agent/AGENTS.md`, `~/.pi/agent/APPEND_SYSTEM.md`,
+  - On a **fresh install** of absent target files, proceed directly to Step 4 (the operator's
+    explicit install request authorizes creating absent files per
+    `policy/policy-authority.md#deployment-and-installation`).
+  - On an **update** where `dry-run update:` would modify existing live global prompts, verify
+    that the operator approved the exact diff from Step 2 (including any drift between live files
+    and proposed outputs) before proceeding to Step 4.
+- **If any `conflict:` line appears:** an existing user-authored file — or a previously installed
+  file with local edits (detected via its SHA-256 stamp) — exists at a global harness instruction
+  path (`~/AGENTS.md`, `~/.pi/agent/AGENTS.md`, `~/.pi/agent/APPEND_SYSTEM.md`,
   `~/.claude/CLAUDE.md`, or `~/.codex/AGENTS.md`). **Do not overwrite it blindly.** Show the user
   the conflicting path(s) and confirm whether to archive them into
   `"$POLICY_DIR/.backups/<timestamp>/"` using `--backup` (or merge their custom notes afterward).
 
 ### 4. Run the installer
 
-Without conflicts (fresh install, or update after exact-diff approval):
+Without conflicts (fresh install of absent files, or approved update of unmodified managed files):
 
 ```bash
-"$POLICY_DIR/install.sh" --dir "$POLICY_DIR" --harness <pi|claude|codex|all>
+"$POLICY_DIR/install.sh" --dir "$POLICY_DIR" --harness <pi|claude|codex|all|pi,claude>
 ```
 
-With user-approved backup of pre-existing unmanaged files:
+With user-approved backup of pre-existing unmanaged or locally edited files:
 
 ```bash
-"$POLICY_DIR/install.sh" --dir "$POLICY_DIR" --harness <pi|claude|codex|all> --backup
+"$POLICY_DIR/install.sh" --dir "$POLICY_DIR" --harness <pi|claude|codex|all|pi,claude> --backup
 ```
 
 Optional flags:
@@ -89,12 +96,15 @@ Optional flags:
 ### 5. Verify on disk (mandatory)
 
 ```bash
-"$POLICY_DIR/install.sh" --dir "$POLICY_DIR" --check --harness <pi|claude|codex|all>
+"$POLICY_DIR/install.sh" --dir "$POLICY_DIR" --check --harness <pi|claude|codex|all|pi,claude>
 ```
 
 *(Add `--codex-mode pointer` if you installed Codex in pointer mode.)*
 
-Also verify the installed `~/AGENTS.md` and `"$POLICY_DIR/policy/index.md"` are readable.
+Also verify the installed `$HOME/AGENTS.md` and `"$POLICY_DIR/policy/index.md"` are readable
+(expanding `~` to `$HOME` when opening linked paths programmatically). Note that `--check` verifies
+on-disk files, symlinks, and SHA-256 stamps — live harness startup loading takes effect on the next
+session or `/reload`.
 
 ### 6. Report completion cleanly
 
@@ -163,18 +173,21 @@ git -C "$POLICY_DIR" merge --ff-only "$TARGET_SHA"
 "$POLICY_DIR/install.sh" --dir "$POLICY_DIR" --check --harness <pi|claude|codex|all>
 ```
 
-Managed files carry a trailing `<!-- managed-by: ai-behavior-policy -->` marker so approved
-updates replace only managed files cleanly without requiring `--backup`.
+Managed files carry a trailing SHA-256 stamp
+(`<!-- managed-by: ai-behavior-policy sha256:... -->`) so approved updates replace unmodified
+managed files cleanly while refusing to overwrite locally customized files without `--backup`.
 
 ## Uninstalling
 
 ```bash
-~/.ai-behavior-policy/install.sh --uninstall --harness <pi|claude|codex|all>
+POLICY_DIR="${POLICY_DIR:-$HOME/.ai-behavior-policy}"
+"$POLICY_DIR/install.sh" --dir "$POLICY_DIR" --uninstall --harness <pi|claude|codex|all|pi,claude>
 ```
 
-`--uninstall` removes **only** files and symlinks managed by `ai-behavior-policy`. Unmanaged user
-files are never deleted. If multiple harnesses are installed and you uninstall only one,
-`~/AGENTS.md` is kept until the last managed harness is uninstalled.
+`--uninstall` removes **only** unmodified files and symlinks managed by `ai-behavior-policy`
+(verified by SHA-256 stamp). Unmanaged or locally edited user files are never deleted. If multiple
+harnesses are installed and you uninstall only one, `~/AGENTS.md` is kept until the last managed
+harness is uninstalled.
 
 ## Adding Layer 4 Templates to a Project
 

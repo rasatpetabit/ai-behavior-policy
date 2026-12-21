@@ -11,9 +11,9 @@ layers:
   authored source (`prompts/shared-core.md` + `prompts/dev-core.md`).
 - **Layer 2 (Harness overlays):** Harness-specific tool names, UI schema limits, and loading hooks
   for **Pi**, **Claude Code**, and **Codex** (`prompts/{pi,claude,codex}/`).
-- **Layer 3 (`policy/`):** 25 modular, on-demand behavior rules + 4 portable `.toml` config schemas
-  with stable `[policy:<domain>.<slug>]` anchors. Agents open the exact file governing the decision
-  in front of them rather than carrying everything in startup context.
+- **Layer 3 (`policy/`):** 25 policy documents (21 rule files + 4 guides/indexes) and 4 portable
+  `.toml` config schemas with stable `[policy:<domain>.<slug>]` anchors. Agents open the exact file
+  governing the decision in front of them rather than carrying everything in startup context.
 - **Layer 4 (Workspace & repo files):** Canonical `<repo>/AGENTS.md` + thin `<repo>/CLAUDE.md`
   (`@AGENTS.md` on line 1) templates (`prompts/templates/`).
 
@@ -45,10 +45,12 @@ Preview without touching any files first:
 ~/.ai-behavior-policy/install.sh --dry-run --harness all
 ```
 
-If you already have custom `~/AGENTS.md` or harness instruction files, `install.sh` refuses to
-overwrite them silently. Re-run with `--backup` to archive existing files cleanly into
-`~/.ai-behavior-policy/.backups/<timestamp>/` (never leaving `*.bak` sidecars beside originals)
-before installing.
+If you already have custom `~/AGENTS.md` or harness instruction files — or if you later customize
+an installed file locally — `install.sh` refuses to overwrite them silently (ownership is verified
+by content SHA-256 stamp, not a bare comment). Re-run with `--backup` to archive existing files
+cleanly into `<POLICY_DIR>/.backups/<timestamp>/` (never leaving `*.bak` sidecars beside originals)
+before installing. Note that `--check` verifies on-disk wiring, links, and content hashes; start a
+new session (or run `/reload` in Pi) so the harness loads the new instructions.
 
 See [`INSTALL.md`](./INSTALL.md) for the complete installation, customization, update, and
 uninstall runbook (written for both humans and LLM agents).

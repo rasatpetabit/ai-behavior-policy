@@ -112,7 +112,7 @@ split it or move up a tier.
   already-cited test receipts.
 
 ## Parallel fan-out
-`[policy:dispatch.parallel-fan-out]`
+`[policy:dispatch.parallel-fanout]`
 
 Choose delegation concurrency by **economics and task cohesion**, never numeric track quotas:
 
@@ -144,16 +144,29 @@ hand-editing run state files.
 - **Explicit operator-named model:** When the operator names a specific model for a task, use that
   model on every covered call while available (applying to that task only, not unrelated future
   tasks) and never substitute silently.
-- **Availability recovery:** Quota exhaustion or provider outage is an availability event, not task
-  failure. Preserve completed sibling work and valid evidence, and notify the operator in the same
-  turn. Unless the operator explicitly said to wait or forbade other models, visibly relaunch only
-  missing or invalidated covered calls on a suitable eligible alternative, mark each result as a
-  substitute, and never treat a missing review as passed.
+- **Availability recovery vs. admission refusal:** Quota exhaustion or provider outage is an
+  availability event, not task failure. Preserve completed sibling work and valid evidence, and
+  notify the operator in the same turn. Unless the operator explicitly said to wait or forbade
+  other models, visibly relaunch only missing or invalidated covered calls on a suitable eligible
+  alternative, mark each result as a substitute, and never treat a missing review as passed. By
+  contrast, a **policy or admission refusal** (ineligible route, data-disclosure exclusion, unknown
+  role, or explicit model restriction) is final — never treat a refusal as a capacity outage or
+  route around it ([`working.md`](./working.md#fail-closed)).
 - **Reviewer independence:** For owed independent reviews, exclude the model family that **authored
   or heavily edited the reviewed artifact/code** — not an orchestrator family that merely planned
-  or dispatched another family's writer. Establish model identity from observed provider/response
-  metadata rather than role labels or requested aliases
-  ([`outcome-evidence.md`](./outcome-evidence.md#review-before-approval)).
+  or dispatched another family's writer. Require an **exact observed serving identity match across
+  every contributing response** from provider/gateway metadata rather than role labels or requested
+  aliases — an earlier unknown, conflicting, or substituted response invalidates provenance even if
+  the final response matches ([`outcome-evidence.md`](./outcome-evidence.md#review-before-approval)).
+
+### Model admission and permission boundaries
+`[policy:dispatch.model-policy]`
+
+Choosing or changing a model route never widens a worker's role envelope, tool permissions, write
+scope, data-disclosure eligibility, or Gate 1 action authority. Keep model selection and role
+boundaries strictly orthogonal: role definitions own tool and write envelopes, and unknown roles,
+ineligible routes, or unserved classes fail closed rather than silently falling back to a less
+governed path.
 
 ### Role envelopes and capability tiers
 `[policy:dispatch.decision-table]`

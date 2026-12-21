@@ -243,7 +243,11 @@ when capped options require grouping under [Option overflow](#option-overflow)).
    decision.
 6. **Exact changes and protected files.** An act question opens with what is changing and why in
    plain words. For a protected file, show the file path and exact before/after lines read from the
-   live file ([`working.md`](./working.md#protected-files)).
+   live file ([`working.md`](./working.md#protected-files)). Whenever an approval covers an exact
+   file edit, verify immediately before applying that the live file still matches the approved
+   preimage (hash or exact content) and verify the resulting file content afterward; if the live
+   file drifted while the question waited, do **not** apply — re-read the live file and re-ask with
+   the updated diff.
 7. **Investigate and delegate rows.** Keep helper labels concise ([`auq.toml`](./auq.toml)
    `[labels]`). Do not manually author rows the tool appends automatically. On harnesses where they
    are authored options, include `Investigate further` (and `You decide` when a slot remains) after
@@ -272,8 +276,11 @@ Turn-ending stop conditions and the turn-close self-check live in
 - **Branch cleanly:** Verify premises and settle the high-level Gate 2 track/direction before asking
   track-dependent follow-ups; never dump speculative micro-questions for every possible track.
 - **Deferred / async delivery:** A submission receipt is **not** an answer and grants no consent —
-  no gate in it is resolved and no gated act may run. Continue only independent work; state only the
-  waiting prompt ID and what work continues or waits (never repeat questions or options in prose).
+  no gate in it is resolved and no gated act may run. Exclude gates already waiting in an open
+  deferred post from re-enumeration so they are not asked repeatedly; once a session has an open
+  deferred post, raise newly verified independent Gate 1 acts promptly without repeating already-open
+  gates, and state only the waiting prompt ID and what work continues or waits (never repeat
+  questions or options in prose).
 - **Empty, skipped, or errored responses:** Non-answers (`escaped`, skipped, blank, cancelled,
   timed out, or errored returns) resolve as `unanswered` — **never fall through to
   `(Recommended)`**.
@@ -298,10 +305,14 @@ A deferred or async submission receipt is not a result. These rules govern deliv
 - **Partial multi-page preservation:** Under every termination, pages already submitted stand; the
   page open at escape, chat, or timeout (and any later unreached page) is discarded and its
   questions remain `unanswered`.
-- **Dispositions per question:** `chosen` (selected option or nonblank custom text); `negative`
-  (explicit negative option: a decided *no*, not missing input); `investigate` (unresolved;
-  evidence requested); `delegate` (resolved: handed back to the agent); `unanswered` (skipped,
-  blank, unreached, cancelled, errored, or duplicate-ID); `conflicting` (negative chosen alongside
+- **Dispositions per question:** `chosen` (selected option or nonblank custom text that does not
+  match a helper synonym below); `negative` (explicit negative option: a decided *no*, not missing
+  input); `investigate` (unresolved; evidence requested — free-text entries matching
+  [`auq.toml`](./auq.toml) `[labels].investigate_synonyms` resolve as `investigate` rather than
+  `chosen`); `delegate` (resolved: handed back to the agent — on single-select only, whole-answer
+  normalized matches to [`auq.toml`](./auq.toml) `[labels].delegate_synonyms` resolve as `delegate`,
+  whereas on multi-select they remain ordinary custom text); `unanswered` (skipped, blank,
+  unreached, cancelled, errored, or duplicate-ID); `conflicting` (negative chosen alongside
   positives, or multiple selections on single-select; unresolved).
 
 **Consent and resolution rules:**
@@ -332,6 +343,9 @@ A deferred or async submission receipt is not a result. These rules govern deliv
     reducing operator control, nor changing something private to public — those remain blocked until
     explicitly chosen.
   - `delegate` grants nothing for other acts/targets and never relaxes explicit requirements.
+- **Standing expectations:** If an operator's answer expresses a durable standing expectation
+  ("don't ask me this again"), record its `Standing grants` row in the owning scope before
+  proceeding ([`authority.md` § "What an instruction authorizes"](./authority.md#what-an-instruction-authorizes)).
 
 ## When not to ask
 `[policy:auq.when-not-to-ask]`

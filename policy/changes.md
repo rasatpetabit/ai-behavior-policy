@@ -232,7 +232,10 @@ recorded approvals as advisory unless marked executed.
 Preserve deliberate parked work under a durable named ref or artifact (location, owner if known,
 reason, and resume condition) in the project's canonical task record, issue tracker, or
 `WORKLOG.md` — never only in chat transcripts or unindexed rotated logs. Keep an open-item pointer
-in the active index/log across session/worktree cleanup until resolved.
+in the active index/log across session/worktree cleanup until resolved. Where an issue tracker and
+project board are used together, the issue is the canonical work record (the board is a status/ordering
+view, never a second copy); treat workflow status transitions carefully because states such as
+`Done` may automatically trigger external mutations (like closing an underlying issue).
 
 Read open pause records before touching shared consumed inputs. Settle undecided adjacent work
 ([Adjacent work](./auq.md#adjacent-work)) and report what was parked and where.

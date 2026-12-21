@@ -172,6 +172,42 @@ class InstallScriptE2ETests(unittest.TestCase):
             self.assertNotEqual(r_tamper.returncode, 0)
             self.assertIn("check fail:", r_tamper.stderr)
 
+    def test_locally_edited_managed_file_is_never_overwritten_or_deleted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            checkout = self._clone_checkout(home / ".ai-behavior-policy")
+
+            r_inst = self._run(["--dir", str(checkout), "--harness", "claude"], home)
+            self.assertEqual(r_inst.returncode, 0, r_inst.stderr)
+
+            # User adds custom note while keeping the managed-by marker intact.
+            claude_md = home / ".claude" / "CLAUDE.md"
+            original = claude_md.read_text(encoding="utf-8")
+            customized = original.replace(
+                "<!-- managed-by:",
+                "\n- My personal Claude note.\n\n<!-- managed-by:",
+            )
+            claude_md.write_text(customized, encoding="utf-8")
+
+            # Re-install without --backup must abort and preserve user's edit.
+            r_reinstall = self._run(["--dir", str(checkout), "--harness", "claude"], home)
+            self.assertNotEqual(r_reinstall.returncode, 0)
+            self.assertIn("local edits", r_reinstall.stderr)
+            self.assertEqual(claude_md.read_text(encoding="utf-8"), customized)
+
+            # --uninstall must NOT delete the locally customized file.
+            r_un = self._run(["--dir", str(checkout), "--harness", "claude", "--uninstall"], home)
+            self.assertEqual(r_un.returncode, 0, r_un.stderr)
+            self.assertTrue(claude_md.exists())
+            self.assertEqual(claude_md.read_text(encoding="utf-8"), customized)
+
+            # Re-install WITH --backup archives the customized file safely before replacing.
+            r_bak = self._run(["--dir", str(checkout), "--harness", "claude", "--backup"], home)
+            self.assertEqual(r_bak.returncode, 0, r_bak.stderr)
+            backups = list((checkout / ".backups").glob("*/.claude/CLAUDE.md"))
+            self.assertEqual(len(backups), 1)
+            self.assertEqual(backups[0].read_text(encoding="utf-8"), customized)
+
 
 if __name__ == "__main__":
     unittest.main()

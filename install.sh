@@ -11,7 +11,15 @@ CODEX_MODE="embedded"
 ACTION="install"
 DRY_RUN=0
 DO_BACKUP=0
-MANAGED_MARKER="<!-- managed-by: ai-behavior-policy -->"
+MANAGED_MARKER_PREFIX="<!-- managed-by: ai-behavior-policy"
+
+sha256_12() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum | awk '{print substr($1, 1, 12)}'
+  else
+    shasum -a 256 | awk '{print substr($1, 1, 12)}'
+  fi
+}
 
 PI_DIR="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
 CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
@@ -175,8 +183,10 @@ backup_existing() {
 
 render_source_to_stdout() {
   local src="$1"
+  local body_tmp
+  body_tmp="$(mktemp)"
   if [ "$POLICY_LINK_ROOT" = "~/.ai-behavior-policy" ]; then
-    cat "$src"
+    cat "$src" > "$body_tmp"
   else
     awk -v old="~/.ai-behavior-policy" -v rep="$POLICY_LINK_ROOT" '{
       out = ""
@@ -186,14 +196,35 @@ render_source_to_stdout() {
         rest = substr(rest, idx + length(old))
       }
       print out rest
-    }' "$src"
+    }' "$src" > "$body_tmp"
   fi
-  printf '\n%s\n' "$MANAGED_MARKER"
+  local digest
+  digest="$(sha256_12 < "$body_tmp")"
+  cat "$body_tmp"
+  printf '\n%s sha256:%s -->\n' "$MANAGED_MARKER_PREFIX" "$digest"
+  rm -f "$body_tmp"
 }
 
 is_managed_file() {
   local target="$1"
-  [ -f "$target" ] && [ ! -L "$target" ] && grep -Fq "$MANAGED_MARKER" "$target"
+  [ -f "$target" ] && [ ! -L "$target" ] || return 1
+  local last_line
+  last_line="$(tail -n 1 "$target")"
+  local stamped
+  stamped="$(printf '%s\n' "$last_line" | sed -n 's/^<!-- managed-by: ai-behavior-policy sha256:\([0-9a-f]\{12\}\) -->$/\1/p')"
+  [ -n "$stamped" ] || return 1
+  local actual
+  actual="$(awk 'NR > 1 { print prev } { prev = $0 }' "$target" | awk 'NR > 1 { print prev } { prev = $0 }' | sha256_12)"
+  # Strip the trailing blank separator line and marker line to match rendered body_tmp.
+  if [ "$actual" = "$stamped" ]; then
+    return 0
+  fi
+  return 1
+}
+
+has_managed_marker_any() {
+  local target="$1"
+  [ -f "$target" ] && [ ! -L "$target" ] && grep -Fq "$MANAGED_MARKER_PREFIX" "$target"
 }
 
 CONFLICTS=0
@@ -237,7 +268,11 @@ install_rendered_file() {
       rm -f "$tmp"
       return 0
     else
-      echo "conflict: $target already exists and is not managed by ai-behavior-policy (re-run with --backup to archive and replace)" >&2
+      if has_managed_marker_any "$target"; then
+        echo "conflict: $target has local edits since it was installed by ai-behavior-policy (re-run with --backup to archive your changes before replacing)" >&2
+      else
+        echo "conflict: $target already exists and is not managed by ai-behavior-policy (re-run with --backup to archive and replace)" >&2
+      fi
       CONFLICTS=$((CONFLICTS + 1))
       rm -f "$tmp"
       return 0
@@ -489,7 +524,11 @@ run_install() {
     local t
     for t in "${targets_to_check[@]}"; do
       if { [ -e "$t" ] || [ -L "$t" ]; } && ! is_managed_file "$t"; then
-        echo "conflict: $t already exists and is not managed by ai-behavior-policy (re-run with --backup to archive and replace)" >&2
+        if has_managed_marker_any "$t"; then
+          echo "conflict: $t has local edits since it was installed by ai-behavior-policy (re-run with --backup to archive your changes before replacing)" >&2
+        else
+          echo "conflict: $t already exists and is not managed by ai-behavior-policy (re-run with --backup to archive and replace)" >&2
+        fi
         pre_conflicts=$((pre_conflicts + 1))
       fi
     done

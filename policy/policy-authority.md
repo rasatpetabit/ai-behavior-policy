@@ -70,6 +70,13 @@ Install or update live harness files through the repository installer (`../insta
 first, then `../install.sh --harness <target>`, verified with `../install.sh --check`) rather than
 copying files ad hoc or symlinking live tools into an uncommitted working branch.
 
+- **Bootstrap vs. live updates:** An operator's explicit request to install `ai-behavior-policy`
+  for named harness(es) authorizes creating **absent** global instruction files via `../install.sh`.
+  Whenever a target global file already exists (whether unmanaged or locally customized since
+  installation, detected via the SHA-256 managed stamp), `../install.sh` refuses to overwrite it
+  until the operator approves backing up and replacing it (`--backup`). Updating an existing
+  installation with new upstream policy or prompt bytes still requires reviewing and approving the
+  exact diff (including any drift between live files and proposed output) before applying.
 - **No local edits inside a deployed checkout:** Develop on a branch or separate clone, verify with
   the repository test suite (`python3 -m unittest discover -s tests`), `../bin/render-core --check`,
   `../bin/policy-ids --check`, and `../bin/lint --root .`, then fast-forward or re-install cleanly.

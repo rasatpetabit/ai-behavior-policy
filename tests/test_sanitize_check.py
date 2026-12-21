@@ -43,6 +43,8 @@ class SanitizeCheckTests(unittest.TestCase):
             self.assertEqual(joined.count("hardcoded-home-path"), 4)
             self.assertIn("internal-srv-path", joined)
             self.assertIn("credential-token", joined)
+            self.assertIn("[REDACTED]", joined)
+            self.assertNotIn(fake_tok, joined)
             self.assertIn("email-address", joined)
 
     def test_custom_deny_file_still_scans_self_files(self) -> None:

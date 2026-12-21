@@ -107,7 +107,10 @@ def scan_root(
                 for rule_name, pattern in active_rules:
                     m = pattern.search(line)
                     if m:
-                        findings.append(f"{rel}:{idx}: [{rule_name}] matched {m.group(0)!r}")
+                        if rule_name == "credential-token":
+                            findings.append(f"{rel}:{idx}: [{rule_name}] matched [REDACTED]")
+                        else:
+                            findings.append(f"{rel}:{idx}: [{rule_name}] matched {m.group(0)!r}")
     return findings
 
 
@@ -117,7 +120,11 @@ def _default_root() -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Scan repository text files for accidental private paths, IPs, emails, tokens, or custom deny-list terms."
+        description=(
+            "Scan repository text file contents for accidental private paths, IPs, emails, "
+            "tokens (redacted in output), or custom deny-list terms. Scans file contents only, "
+            "not Git commit metadata or history."
+        )
     )
     parser.add_argument("--root", type=Path, default=_default_root(), help="Root directory to scan.")
     parser.add_argument(

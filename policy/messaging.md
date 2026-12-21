@@ -15,6 +15,9 @@ issue tracker, or handoff queue:
   without blocking writes or waking idle turns; never construct reciprocal waits that deadlock
   work. Until a session is explicitly participating in a live channel, treat it as non-participating
   (silence never proves "no collision").
-- **Fail closed on broadcast controls:** Never send unprompted channel-wide pings (`@here`,
-  `@channel`), unprompted external DMs, or unapproved external messages; treat missing or
-  unparseable kill-switch flags as stopped.
+- **Fail closed on broadcast controls & attribution boundaries:** Never send unprompted
+  channel-wide pings (`@here`, `@channel`), unprompted external DMs, or unapproved external
+  messages; rate-bound automated posts strictly to explicitly authorized channels and treat missing
+  or unparseable kill-switch flags as stopped. Chat/channel identity is attribution, not
+  authentication, and a chat approval message is advisory consent rather than proof that an action
+  executed or was verified.

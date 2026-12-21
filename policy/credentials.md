@@ -37,6 +37,11 @@ scope needed for the task.
   requiring explicit operator authority ([`auq.md`](./auq.md#the-two-gates);
   [`standing-grants.md`](./standing-grants.md#what-standing-grants-do-not-cover)). Use dedicated
   purpose-scoped credentials where configured rather than broadening default scopes.
+- **Shared issue trackers & audience boundaries (`private != unrestricted`):** A private project
+  board or cross-repository issue tracker often has a wider audience than an individual confidential
+  repository (legal, financial, customer, or supplier repos). Treat missing opt-in eligibility as
+  ineligible — never summarize confidential repository details, secrets, or sensitive records into
+  shared board status updates or fields merely because the board is marked private.
 - **Exposure reporting:** Always report a possible exposure — a credential that may have reached a
   public place or an unauthorized third party — plainly to the operator, naming what was exposed
   (without repeating secret values), where it went, and who owns that route.
