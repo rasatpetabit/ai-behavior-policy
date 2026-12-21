@@ -1,0 +1,53 @@
+# Portable AUQ (structured-question) tunables and contract constants.
+# Behavioral rules live in policy/auq.md and policy/turn-ending-rules.md.
+
+schema_version = 2
+
+[claude_invariants]
+# External Claude Code AskUserQuestion schema limits.
+questions_per_call = 4
+options_per_question = 4
+header_chars = 12
+
+[page]
+default_size = 4
+
+[header]
+budget_chars = 32
+
+[labels]
+investigate = "Investigate further"
+investigate_description = "Gather more evidence before deciding — keep the gate open and return with findings"
+investigate_synonyms = ["investigate", "investigate further", "check more", "need more info"]
+delegate = "You decide"
+delegate_description = "Hand this decision back to the agent (climbs the decision ladder; never overrides excluded high-risk acts)"
+delegate_synonyms = ["you decide", "your call", "up to you", "delegate"]
+negative = "None of the above"
+negative_description = "Take none of the listed options (explicit no)"
+reserved = ["Investigate further", "You decide", "None of the above", "Other", "Type something.", "Chat about this", "Next"]
+
+[refine]
+min_options = 2
+min_description_chars = 8
+
+[result_text.termination]
+completed = "The user completed the questionnaire."
+escaped = "The user dismissed the questionnaire; any page not yet submitted remains unanswered."
+chat = "The user chose to discuss in chat; any page not yet submitted remains unanswered."
+timed_out = "The questionnaire timed out; any page not yet submitted remains unanswered."
+
+[result_text.disposition]
+chosen = "Resolved: operator selected this option."
+negative = "Resolved as an explicit no; do not take the listed options."
+investigate = "Unresolved: gather genuinely new evidence and return with findings and an updated question (policy/auq.md)."
+delegate = "Resolved by delegation: climb the decision ladder (policy/auq.md), record the decision, and proceed within eligible authority (never overriding policy/standing-grants.md exclusions)."
+unanswered = "Unresolved: do not act and never fall through to (Recommended)."
+conflicting = "Unresolved: conflicting selections; clarify before acting."
+
+[turn_end]
+durable_work_sources = ["plan", "todos", "unlanded"]
+
+[turn_end.hatches]
+"<no-auq>" = "Skip structured picker ceremony; keep continuation and Gate 1 authority intact."
+"[oneshot]" = "Single-turn response; skip picker ceremony and continuation; keep Gate 1 authority intact."
+"text only" = "Respond in plain prose without structured pickers; keep continuation and Gate 1 authority intact."

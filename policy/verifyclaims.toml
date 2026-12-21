@@ -1,0 +1,28 @@
+# Portable deterministic tool-ledger receipt configuration.
+# Behavioral contract lives in policy/outcome-evidence.md#work-proof-receipts.
+
+schema_version = 1
+
+[guard]
+posture = "advise"
+max_findings = 6
+policy_path = "policy/outcome-evidence.md"
+record_corrections = false
+
+[receipts]
+edit_digests = true
+flag_zero_byte_edits = true
+read_line_spans = true
+command_exit_codes = true
+stale_checks_on_non_doc_edit = true
+doc_suffixes = [".md"]
+doc_names = ["WORKLOG.md", "DECISIONS.md"]
+
+[limits]
+retention_seconds = 86400
+max_edits = 128
+max_reads = 256
+max_cmds = 64
+max_cmd_chars = 160
+max_hash_bytes = 8388608
+hex_chars = 16

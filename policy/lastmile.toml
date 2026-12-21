@@ -1,0 +1,23 @@
+# Portable unlanded-work check configuration template.
+# Behavioral contract lives in policy/changes.md#landings and policy/turn-ending-rules.md#durable-work-survey.
+
+schema_version = 1
+
+[guard]
+posture = "advise"
+escape_hatch = "<lastmile-ok>"
+advisory_only = ["tests-not-run"]
+
+[probe]
+timeout_seconds = 5
+max_repos = 8
+max_paths = 64
+
+[retention]
+session_seconds = 86400
+dedupe_seconds = 86400
+
+[report]
+# Customize deployed_roots and source_roots for your environment if you wire an unlanded-work check.
+deployed_roots = ["~/.pi", "~/.codex", "~/.claude"]
+source_roots = ["~/dev", "~/src", "~/projects"]

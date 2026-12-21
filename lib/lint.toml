@@ -1,0 +1,24 @@
+# Default portable lint configuration for ai-behavior-policy.
+
+[rules.shim-first-line]
+enabled = true
+enforce = true
+
+[rules.shim-without-agents]
+enabled = true
+enforce = true
+
+[rules.policy-ids]
+enabled = true
+enforce = true
+
+[rules.shared-core-sync]
+enabled = true
+enforce = true
+
+[rules.broken-links]
+enabled = true
+enforce = true
+
+[skip]
+paths = []

@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.backups/
+.install-manifest.tsv
+.DS_Store
+*.swp
+*.swo
+*~

@@ -1,0 +1,16 @@
+# Portable context capacity thresholds.
+# Behavioral contract lives in policy/context.md.
+
+schema_version = 1
+
+[threshold]
+# Absolute ceiling at which a checkpoint or context-based handoff is permitted.
+ceiling_tokens = 300000
+
+# Fraction of effective compaction capacity at which stopping is permitted.
+capacity_share = 0.80
+
+[worker]
+# Fraction of a non-compacting worker's context limit at which tools are withdrawn
+# and a successor-handoff report is requested.
+stop_share = 0.90

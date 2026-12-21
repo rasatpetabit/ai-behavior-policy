@@ -1,0 +1,66 @@
+# ai-behavior-policy
+
+> Portable, harness-agnostic behavioral policy system, always-loaded master prompts, harness
+> overlays (Pi, Claude Code, Codex), and Python 3 stdlib CLI tools for AI coding agents.
+
+## Start Here
+
+- [README.md](./README.md): Overview, 4-layer architecture, quick start, and CLI reference.
+- [INSTALL.md](./INSTALL.md): Deterministic installation runbook for both humans and AI agents (`install.sh` for Pi, Claude Code, and Codex).
+- [INTENT.md](./INTENT.md): Repository purpose, top invariant, non-goals, and design bet.
+
+## Prompts & Harness Overlays (`prompts/`)
+
+- [prompts/README.md](./prompts/README.md): Layer 1, Layer 2, and Layer 4 prompt architecture and path rules.
+- [prompts/shared-core.md](./prompts/shared-core.md): Single authored source of universal cross-harness Layer 1 rules (7 core bullets).
+- [prompts/dev-core.md](./prompts/dev-core.md): Software-development pointer wrapper for Layer 1.
+- [prompts/AGENTS.md](./prompts/AGENTS.md): Rendered Layer 1 master always-loaded file (installed to `~/AGENTS.md`).
+- [prompts/pi/AGENTS.md](./prompts/pi/AGENTS.md): Pi global overlay (installed to `~/.pi/agent/AGENTS.md`, paired with `~/.pi/agent/APPEND_SYSTEM.md -> ~/AGENTS.md`).
+- [prompts/claude/CLAUDE.md](./prompts/claude/CLAUDE.md): Claude Code global overlay (installed to `~/.claude/CLAUDE.md`, line-1 `@~/AGENTS.md`).
+- [prompts/codex/AGENTS.md](./prompts/codex/AGENTS.md): Codex global overlay with embedded `SHARED CORE` (default).
+- [prompts/codex/AGENTS.pointer.md](./prompts/codex/AGENTS.pointer.md): Codex global overlay in minimal pointer mode.
+- [prompts/templates/project-AGENTS.md](./prompts/templates/project-AGENTS.md): Starter Layer 4 repository `AGENTS.md`.
+- [prompts/templates/project-CLAUDE.md](./prompts/templates/project-CLAUDE.md): Starter Layer 4 repository `CLAUDE.md` (`@AGENTS.md` shim).
+- [prompts/templates/workspace-AGENTS.md](./prompts/templates/workspace-AGENTS.md): Starter Layer 4 multi-repo workspace `AGENTS.md`.
+- [prompts/templates/DECISIONS.md](./prompts/templates/DECISIONS.md): Starter lightweight ADR log.
+
+## Canonical Behavior Policy (`policy/`)
+
+- [policy/index.md](./policy/index.md): Decision-moment routing table, Q&A lookup, and terminology.
+- [policy/README.md](./policy/README.md): Human guide to the four instruction layers and reading order.
+- [policy/INTENT.md](./policy/INTENT.md): Policy purpose, top invariant, non-goals, posture, and rule-domain intents.
+- [policy/CORE.md](./policy/CORE.md): Always-loaded Layer 1 core architecture.
+- [policy/authority.md](./policy/authority.md): IF/THEN decision matrix and what a direct instruction authorizes.
+- [policy/tomsmykowski.md](./policy/tomsmykowski.md): Pre-execution interpretation check-in, literal-reading pushback, scope guardrails, and internal execution brief.
+- [policy/auq.md](./policy/auq.md): Two-gate escalation, 5-step decision ladder, structured-question contract, and plain-text fallback.
+- [policy/auq.toml](./policy/auq.toml): Portable structured-question tunables and labels.
+- [policy/working.md](./policy/working.md): Task framing, protected files, scratch hygiene, blockers, timed-out write safety, guards, fail-closed, reporting, memory, and context hygiene.
+- [policy/sources.md](./policy/sources.md): Source authority order, untrusted data, named inputs, critical docs, versioned protocols, existing solutions, harness-first simplicity.
+- [policy/credentials.md](./policy/credentials.md): Read-only access checks, route-based DLP, transcript egress, and credential lifecycle gates.
+- [policy/plans.md](./policy/plans.md): Vertical slicing, smallest interfaces, task readiness, and anti-bloat.
+- [policy/changes.md](./policy/changes.md): Class A vs. Class B changes, config SSOT, backup hygiene, end-to-end landings, and repeated corrections.
+- [policy/concurrency.md](./policy/concurrency.md): Concurrent sessions, isolated worktrees, dirty WIP protection, and 5-point git safety check.
+- [policy/production-boundary.md](./policy/production-boundary.md): Production never runs from a mutable development tree.
+- [policy/review.md](./policy/review.md): Tier-0 readiness, R0–R3 risk calibration, 6 targeted lenses, 4 regression magnets, pre-build views, and ratchet stop.
+- [policy/outcome-evidence.md](./policy/outcome-evidence.md): Consumed-surface proof, negative controls, visual verification, completion boundaries, review validity, and work-proof receipts.
+- [policy/verifyclaims.toml](./policy/verifyclaims.toml): Portable deterministic tool-ledger receipt config.
+- [policy/dispatch.md](./policy/dispatch.md): Delegation, 4×3 role envelopes & capability tiers, worker briefs, fan-out economics, and reviewer independence.
+- [policy/turn-ending-rules.md](./policy/turn-ending-rules.md): Permitted endings, continuation default, closing account, durable-work survey, and turn-close self-check.
+- [policy/context.md](./policy/context.md): Context capacity observation, threshold formula, and worker wrap-up/stop bounds.
+- [policy/context.toml](./policy/context.toml): Portable context threshold tunables.
+- [policy/lastmile.toml](./policy/lastmile.toml): Portable unlanded-work check config template.
+- [policy/decisions.md](./policy/decisions.md): Lightweight 4–6 line ADR log (`DECISIONS.md`) and event-driven policy subtraction loop.
+- [policy/policy-authority.md](./policy/policy-authority.md): Canonical roots, exact-diff policy change gate, authored vs. generated, and installation discipline.
+- [policy/instruction-files.md](./policy/instruction-files.md): `AGENTS.md` vs. `CLAUDE.md` split, binding vs. guidance, and harness load map.
+- [policy/standing-grants.md](./policy/standing-grants.md): Pre-authorized act framework and starter template (fail-closed by default).
+- [policy/operator-preferences.md](./policy/operator-preferences.md): Durable preference defaults (starter template; never authority).
+- [policy/messaging.md](./policy/messaging.md): Multi-agent peer messaging untrusted-data boundary.
+
+## Portable CLI Tools (`bin/`)
+
+- `install.sh`: Zero-dependency installer (`--harness pi|claude|codex|all`, `--dry-run`, `--backup`, `--check`, `--uninstall`, `--codex-mode embedded|pointer`).
+- `bin/render-core`: Renders `prompts/AGENTS.md` and `prompts/codex/AGENTS.md` from `prompts/shared-core.md` + `prompts/dev-core.md`.
+- `bin/policy-ids`: Lists and validates all `[policy:<domain>.<slug>]` anchors and references.
+- `bin/decision-log`: Manages 4–6 line ADR entries in `DECISIONS.md`.
+- `bin/lint`: Lints `AGENTS.md`/`CLAUDE.md` splits, broken markdown links/anchors, policy IDs, and `shared-core` sync.
+- `bin/sanitize-check`: Scans for accidental private IPs, emails, hardcoded user paths, tokens, or custom local `--deny-file` patterns.
