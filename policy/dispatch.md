@@ -232,6 +232,12 @@ overlay in `../prompts/{pi,claude,codex}/`):
 
 - Prefer a fresh-context, read-only reviewer from a **different model family** than the code
   author (via native multi-model subagents, configured review MCP servers, or a second harness).
+  Whenever work ports, packages, migrates, rewrites, deletes, consolidates policy, or derives from
+  upstream/primary sources, pass local readable primary-source directories when local sources exist
+  (never URLs; keep web/external spec refs in the review concern) and the governing request
+  (verbatim when one governs the work, or its pinned spec file when long; omit on pure third-party
+  reviews) plus hard invariants so reviewers check full work fidelity rather than local diff
+  validity alone.
 - Verify repository disclosure rules first, pass the exact pinned diff/artifact and Tier-0 receipts
   verbatim, and record the **observed served model** when exposed by the provider.
 - When no cross-vendor model route is configured in your environment, follow

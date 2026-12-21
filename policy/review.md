@@ -8,8 +8,10 @@ resolve under one accountable owner. Receipt validity, provenance, and outage fa
 ## What review is for
 `[policy:review.purpose]`
 
-Review catches regressions, blind spots, over-engineering, unworkable plans, and silent loss
-(security, data, state, money, compliance) while fixes are cheap — never ceremony or vote-counting.
+Review catches whether the finished work is actually right — verifying fidelity to the operator's
+request, primary sources, and consumed surfaces alongside regressions, blind spots,
+over-engineering, unworkable plans, and silent loss (security, data, state, money, compliance)
+while fixes are cheap — never ceremony, vote-counting, or local diff validity in isolation.
 Reviewers supply falsifiable predictions, never vetoes. One owner carries work through checks,
 subtracts before adding layers, and decides dispositions.
 
@@ -22,10 +24,16 @@ subtracts before adding layers, and decides dispositions.
   1. **Pinned target + matching `cwd`** (run Git diff reviewers with `cwd` at the reviewed `HEAD` —
      never comparison base, with dirty trees rejected or explicitly declared — or pin content
      hashes/snapshots on non-git `files:` scopes);
-  2. **External standard** (state the goal, hard invariants, and explicit non-goals independently
-     of the diff);
+  2. **External standard & primary sources** (state the goal, hard invariants, explicit non-goals,
+     and — whenever work ports, packages, migrates, rewrites, deletes, consolidates policy, or
+     derives from upstream/primary sources — the governing operator request verbatim when one
+     governs the work, or its pinned spec file when long, omitting it when purely reviewing
+     third-party code, plus any local readable primary-source directories when local sources exist
+     — never URLs; keep web/external spec references in the review concern — so reviewers verify
+     obligation-by-obligation against primary sources rather than judging the diff in isolation);
   3. **Tier-0 receipts + untested blind spots** (attach `HEAD`- or digest-pinned receipts, forward
-     any writer-disclosed uncertainties, and name the primary untested seam/surface so scrutiny
+     any writer-disclosed uncertainties, and name the primary untested seam or consumed surface CI
+     did not prove — e.g., fresh-user install, live service/UI path, rendered output — so scrutiny
      goes straight to what CI could not prove); and
   4. **Round-2 disposition map & scope fence** (supply `prev..HEAD` or the updated content-hash
      snapshot, the owner's disposition of every Round-1 finding — `fixed`, `rebutted`, `carried`,
@@ -81,13 +89,16 @@ lens** (no summary essays; zero findings is valid):
    paths, races, or silent `catch {}` fallbacks that return wrong results, crash, or break
    invariants.
 2. **Regressions, Callers & Completeness** *(interfaces, deletions/renames, shared libs, hooks,
-   configs, migrations/rewrites)*: Hunt the **4 regression magnets** — *(a) deletions & renames*
-   stranding callers, aliases, regexes, hooks, or cross-repo consumers; *(b) mocked-away seams*
-   hiding changed boundaries; *(c) silent narrowing/widening or loosened checks* in parsers,
-   guards, hooks, or fallbacks; *(d) live-state / upgrade skew* across pre-reload processes,
-   existing DB rows, dirty trees, or rollback. On rewrites, migrations, deletions, or policy
-   consolidations, audit completeness against **primary sources** (never intermediate summaries),
-   check key/row multiplicity both ways, and bound negative claims by search scope.
+   configs, ports/packaging/migrations/rewrites)*: Hunt the **4 regression magnets** — *(a)
+   deletions & renames* stranding callers, aliases, regexes, hooks, or cross-repo consumers; *(b)
+   mocked-away seams* hiding changed boundaries; *(c) silent narrowing/widening or loosened checks*
+   in parsers, guards, hooks, or fallbacks; *(d) live-state / upgrade skew* across pre-reload
+   processes, existing DB rows, dirty trees, or rollback. Whenever work ports, packages, migrates,
+   rewrites, deletes, consolidates policy, or derives from upstream/primary sources, audit
+   obligation-by-obligation completeness and governing-request fidelity against **primary sources**
+   (reading declared local primary-source directories or pinned spec references, never relying on
+   intermediate summaries), catch silent obligation drops or weakened invariants, check key/row
+   multiplicity both ways, and bound negative claims by search scope.
 3. **Verification & Test Honesty** *(bugfixes, multi-track seams, R2/R3 code; fold into Lens 1 on
    R1)*: Whether checks exercise the failed case and real runtime seam rather than dual mocks,
    weakened or deleted test assertions, or skipped paths.
@@ -124,8 +135,9 @@ brief (desired outcome, facts, and hard constraints — never a preferred draft)
 exploration/turn budget so pre-build challenges stay fast rather than turning into open-ended
 repository expeditions. Ask: *can we delete, narrow, or reuse existing tools instead of adding
 machinery*, *what existing contract or failure mode breaks this*, and *what is the cheapest
-vertical slice or experiment that falsifies the riskiest assumption*. Synthesize once, choose the
-simplest design meeting hard constraints, and write acceptance checks before coding.
+vertical slice or consumed-surface check that falsifies the riskiest assumption and proves the
+finished outcome is right*. Synthesize once, choose the simplest design meeting hard constraints,
+and write acceptance checks before coding.
 
 ## Dropping an option
 `[policy:review.dropping-option]`

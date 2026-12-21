@@ -43,6 +43,10 @@ Use an observation that would fail without the change, and challenge the most li
 - **Documents and generated artifacts:** the finished render (and source/meaning for text audits,
   where screenshots cannot prove textual coverage), not only the generation log or assumed byte
   equality.
+- **Packages, installers, and derived deliverables:** verify clean-slate execution on the consumed
+  surface with zero pre-existing environment state (e.g., fresh-home install + end-to-end
+  invocation) and confirm obligation parity against the authoritative source; repo unit tests or
+  isolated diff review alone do not prove the packaged artifact works for a fresh consumer.
 - **Data mutations:** exact-target readback plus preservation checks on untouched state.
 - **Fixes and guards:** verify the **exact case that failed** before and after **plus a neighboring
   case that must still behave differently** — and when modifying a guard, filter, or permission
@@ -129,7 +133,10 @@ follow [Changing policy](./policy-authority.md#changing-policy).
   `revise`** (zero blockers, non-empty `advisories[]`) is valid for owner triage
   ([Review dispositions](./review.md#review-dispositions)) while uncovered partial receipts
   (`regions_unreviewed > 0` or uncovered high-risk areas in `gaps[]`) clear only their inspected
-  slice. Reviewer agreement cannot override failing tests or unmet acceptance criteria.
+  slice. Reviewer agreement cannot override failing tests or unmet acceptance criteria. A review
+  that inspects only local diff validity while omitting declared primary sources, an applicable
+  governing request, or a claimed consumed-surface outcome clears only local code validity, never
+  full work fidelity.
 - **Operator override and solo instructions:** An informed operator may explicitly cancel or
   override a review requirement; silence, urgency, or reviewer/tool failure is never an override. A
   solo / "work alone" instruction bars external calls and leaves any incompatible review
